@@ -1,0 +1,10 @@
+# Display names for the flag images in assets/images/flags/ (from
+# flagcdn.com, public domain). Used for alt text and hover titles.
+"no": Norway
+gb-eng: England
+gb-sct: Scotland
+ie: Ireland
+bz: Belize
+us-ca: California
+us-wa: Washington
+us-md: Maryland

@@ -46,20 +46,6 @@
         border-bottom-color: #333333 !important;
       }
       .back-link   { color: #999999 !important; }
-      .tab-btn {
-        background: transparent !important;
-        border-color: #333333 !important;
-        color: #999999 !important;
-      }
-      .tab-btn:hover {
-        color: #e6e6e6 !important;
-        border-color: #999999 !important;
-      }
-      .tab-btn.active {
-        background: #fb923c !important;
-        border-color: #fb923c !important;
-        color: #fff !important;
-      }
       .header-divider { background: #333333 !important; }
     }
 
@@ -122,35 +108,39 @@
 
     .collection-tabs {
       display: flex;
-      gap: 0.3rem;
+      gap: 1.35rem;
       overflow-x: auto;
       scrollbar-width: none;
       flex: 1;
     }
     .collection-tabs::-webkit-scrollbar { display: none; }
 
-    .tab-btn {
-      background: none;
-      border: 1px solid var(--border);
+    /* Plain text links. The active one gets a thin accent underline that
+       grows in from the left. */
+    .collection-tabs .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(var(--accent), var(--accent)) no-repeat left bottom / 0 1.5px;
+      border: 0;
+      border-radius: 0;
       color: var(--text-muted);
-      padding: 0.3rem 0.85rem;
-      border-radius: 100px;
-      font-size: 0.78rem;
+      padding: 0.3rem 0 0.25rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.01em;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s;
+      transition: color 0.2s, background-size 0.25s ease;
       font-family: inherit;
       line-height: 1.4;
     }
-    .tab-btn:hover {
+    .collection-tabs .tab-btn:hover { color: var(--text); }
+    .collection-tabs .tab-btn.active {
       color: var(--text);
-      border-color: var(--text-muted);
+      background-size: 100% 1.5px;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .tab-btn .flags img { height: 0.72em; border-radius: 1.5px; }
+    .tab-btn .flags { gap: 2px; }
 
     /* ── Hero ── */
     .hero {
@@ -258,34 +248,43 @@
     }
     .collection.hidden { display: none; }
 
+    /* Header: flags, title, then the count pushed right on one baseline,
+       over a hairline rule. */
     .collection-header {
       display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: 0.75rem;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.8rem;
       border-bottom: 1px solid var(--border);
     }
-    .accent-bar {
-      width: 3px;
-      height: 1.3rem;
-      background: var(--accent);
-      border-radius: 2px;
-      flex-shrink: 0;
-    }
     .collection-header h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
       font-family: "Source Sans Pro", "Microsoft Yahei", sans-serif;
-      font-size: 1.25rem;
+      font-size: clamp(1.4rem, 2.4vw, 1.9rem);
       font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
       color: var(--text);
     }
+    .flags { display: inline-flex; gap: 4px; flex-shrink: 0; }
+    .flags img {
+      height: 0.62em;
+      width: auto;
+      display: block;
+      border-radius: 2px;
+      /* hairline keeps white flag edges (England, Ireland) visible */
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    }
     .photo-count {
-      font-size: 0.75rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       color: var(--text-muted);
-      background: var(--surface);
-      padding: 0.15rem 0.55rem;
-      border-radius: 100px;
-      border: 1px solid var(--border);
     }
 
     /* ── Mosaic: one grid per collection ──
@@ -535,7 +534,10 @@
   <nav class="collection-tabs">
     <button class="tab-btn active" data-filter="all">All</button>
     {% for entry in site.data.photography.collections %}
-    <button class="tab-btn" data-filter="{{ entry[0] }}">{{ entry[1].label }}</button>
+    <button class="tab-btn" data-filter="{{ entry[0] }}">
+      {%- if entry[1].flags %}<span class="flags" aria-hidden="true">
+        {%- for code in entry[1].flags %}<img src="{{ '/assets/images/flags/' | append: code | append: '.png' | relative_url }}" alt="">{% endfor -%}
+      </span>{% endif %}{{ entry[1].label }}</button>
     {% endfor %}
   </nav>
 </header>
@@ -600,11 +602,20 @@
     {% assign key = entry[0] %}
     {% assign col = entry[1] %}
   <section class="collection" id="{{ key }}" data-collection="{{ key }}">
-    <div class="collection-header">
-      <div class="accent-bar"></div>
-      <h2>{{ col.label }}</h2>
+    <header class="collection-header">
+      <h2>
+        {%- if col.flags %}
+        <span class="flags">
+          {%- for code in col.flags %}
+          {%- assign flag_name = site.data.flags[code] | default: code %}
+          <img src="{{ '/assets/images/flags/' | append: code | append: '.png' | relative_url }}" alt="Flag of {{ flag_name }}" title="{{ flag_name }}">
+          {%- endfor %}
+        </span>
+        {%- endif %}
+        {{ col.label }}
+      </h2>
       <span class="photo-count">{{ col.photos.size }} photo{% if col.photos.size != 1 %}s{% endif %}</span>
-    </div>
+    </header>
 
     {% assign placed = "|" %}
     {% assign tiles = "" | split: "" %}

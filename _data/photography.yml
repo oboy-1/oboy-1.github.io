@@ -14,10 +14,15 @@ large_thumbs: false
 #   - trio: [FILE, FILE, FILE]   first one 2x2, the other two stacked beside it
 #   - grid: [FILE, ...]          small tiles, placed first and in this order
 # Features, pairs and trios are spread evenly through the small tiles.
+#
+# `flags` lists codes of PNGs in assets/images/flags/ (names in
+# _data/flags.yml): a country, or a US state as us-XX. Quote them: YAML
+# reads a bare `no` as false.
 
 collections:
   norway:
     label: "Norway"
+    flags: ["no"]
     folder: "norway"
     photos:
       - DSC_0071.JPG
@@ -44,6 +49,7 @@ collections:
 
   england:
     label: "England, Scotland & Ireland"
+    flags: ["gb-eng", "gb-sct", "ie"]
     folder: "englandETC"
     photos:
       - DSC_0043.png
@@ -68,6 +74,7 @@ collections:
 
   california:
     label: "California Bay Area"
+    flags: ["us-ca"]
     folder: "california"
     photos:
       - "DSC_0016 copy.JPG"
@@ -86,6 +93,7 @@ collections:
 
   washington:
     label: "Washington State"
+    flags: ["us-wa"]
     folder: "seattle"
     photos:
       - DSC_1567.JPG
@@ -101,6 +109,7 @@ collections:
 
   belize:
     label: "Belize"
+    flags: ["bz"]
     folder: "belize"
     photos:
       - DSC_0033.JPG
@@ -115,6 +124,7 @@ collections:
 
   big_sur:
     label: "Big Sur"
+    flags: ["us-ca"]
     folder: "big_sur"
     photos:
       - IMG_2827.png
@@ -128,6 +138,7 @@ collections:
 
   tahoe:
     label: "Lake Tahoe"
+    flags: ["us-ca"]
     folder: "tahoe"
     photos:
       - IMG_3429.png
@@ -138,6 +149,7 @@ collections:
 
   lunar:
     label: "Lunar Eclipse"
+    flags: ["us-md"]
     folder: "lunar"
     photos:
       - lunarEclipse.jpg
