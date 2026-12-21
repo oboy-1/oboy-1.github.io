@@ -1,0 +1,23 @@
+{%- comment -%}
+  One clickable photo on the photography page.
+  Params: photo (filename), col (collection hash), key (collection key),
+          big (true for feature/pair/trio blocks), caption (optional).
+{%- endcomment -%}
+{%- assign pd = site.data.photography -%}
+{%- assign stem = include.photo | split: '.' | first -%}
+{%- assign thumb = pd.base_url | append: '/thumbnails/' | append: include.col.folder | append: '/' | append: stem | append: '.webp' -%}
+{%- assign size = site.data.photo_sizes[include.col.folder][include.photo] -%}
+{%- if size -%}{%- assign w = size[0] -%}{%- assign h = size[1] -%}{%- else -%}{%- assign w = 3 -%}{%- assign h = 2 -%}{%- endif -%}
+{%- assign ar = w | times: 1.0 | divided_by: h | round: 4 -%}
+<div class="photo-card{% if ar < 1 %} is-portrait{% endif %}" style="--ar: {{ ar }}"
+     data-collection="{{ include.key }}"
+     data-src="{{ pd.base_url }}/{{ include.col.folder }}/{{ include.photo | uri_escape }}"
+     {%- if include.caption %} data-caption="{{ include.caption | escape }}"{% endif %}>
+  <img src="{{ thumb | uri_escape }}"
+       {%- if include.big and pd.large_thumbs %}
+       srcset="{{ thumb | uri_escape }} 900w, {{ pd.base_url | append: '/thumbnails_lg/' | append: include.col.folder | append: '/' | append: stem | append: '.webp' | uri_escape }} 1800w"
+       sizes="(max-width: 700px) 100vw, 90vw"
+       {%- endif %}
+       width="{{ w }}" height="{{ h }}"
+       alt="{{ include.caption | default: include.col.label | escape }}" loading="lazy">
+</div>

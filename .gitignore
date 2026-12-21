@@ -31,3 +31,6 @@ tools/
 
 # Local Claude Code settings
 .claude/
+
+# Locally generated photo thumbnails awaiting upload to R2
+_temp/
