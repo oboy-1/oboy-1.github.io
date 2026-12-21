@@ -532,7 +532,6 @@
   <span class="header-title">Photography</span>
   <div class="header-divider"></div>
   <nav class="collection-tabs">
-    <button class="tab-btn active" data-filter="all">All</button>
     {% for entry in site.data.photography.collections %}
     <button class="tab-btn" data-filter="{{ entry[0] }}">
       {%- if entry[1].flags %}<span class="flags" aria-hidden="true">
@@ -717,26 +716,22 @@
     entries.forEach(entry => {
       if (entry.isIntersecting) setActiveTab(entry.target.dataset.collection);
     });
-    // If scrolled back to top, activate "all"
-    if (window.scrollY < 100) setActiveTab('all');
+    // Near the top, before any section, highlight none
+    if (window.scrollY < 100) setActiveTab(null);
   }, { rootMargin: '-30% 0px -60% 0px' });
 
   sections.forEach(sec => observer.observe(sec));
 
   window.addEventListener('scroll', () => {
-    if (window.scrollY < 100) setActiveTab('all');
+    if (window.scrollY < 100) setActiveTab(null);
   }, { passive: true });
 
   tabs.forEach(btn => {
     btn.addEventListener('click', () => {
       setActiveTab(btn.dataset.filter);
       const filter = btn.dataset.filter;
-      if (filter === 'all') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        const target = document.getElementById(filter);
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      }
+      const target = document.getElementById(filter);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
