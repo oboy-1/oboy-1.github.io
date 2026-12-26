@@ -46,20 +46,6 @@
         border-bottom-color: #333333 !important;
       }
       .back-link   { color: #999999 !important; }
-      .tab-btn {
-        background: transparent !important;
-        border-color: #333333 !important;
-        color: #999999 !important;
-      }
-      .tab-btn:hover {
-        color: #e6e6e6 !important;
-        border-color: #999999 !important;
-      }
-      .tab-btn.active {
-        background: #fb923c !important;
-        border-color: #fb923c !important;
-        color: #fff !important;
-      }
       .header-divider { background: #333333 !important; }
     }
 
@@ -122,35 +108,39 @@
 
     .collection-tabs {
       display: flex;
-      gap: 0.3rem;
+      gap: 1.35rem;
       overflow-x: auto;
       scrollbar-width: none;
       flex: 1;
     }
     .collection-tabs::-webkit-scrollbar { display: none; }
 
-    .tab-btn {
-      background: none;
-      border: 1px solid var(--border);
+    /* Plain text links. The active one gets a thin accent underline that
+       grows in from the left. */
+    .collection-tabs .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(var(--accent), var(--accent)) no-repeat left bottom / 0 1.5px;
+      border: 0;
+      border-radius: 0;
       color: var(--text-muted);
-      padding: 0.3rem 0.85rem;
-      border-radius: 100px;
-      font-size: 0.78rem;
+      padding: 0.3rem 0 0.25rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.01em;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s;
+      transition: color 0.2s, background-size 0.25s ease;
       font-family: inherit;
       line-height: 1.4;
     }
-    .tab-btn:hover {
+    .collection-tabs .tab-btn:hover { color: var(--text); }
+    .collection-tabs .tab-btn.active {
       color: var(--text);
-      border-color: var(--text-muted);
+      background-size: 100% 1.5px;
     }
-    .tab-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .tab-btn .flags img { height: 0.72em; border-radius: 1.5px; }
+    .tab-btn .flags { gap: 2px; }
 
     /* ── Hero ── */
     .hero {
@@ -258,87 +248,159 @@
     }
     .collection.hidden { display: none; }
 
+    /* Header: flags, title, then the count pushed right on one baseline,
+       over a hairline rule. */
     .collection-header {
       display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: 0.75rem;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.8rem;
       border-bottom: 1px solid var(--border);
     }
-    .accent-bar {
-      width: 3px;
-      height: 1.3rem;
-      background: var(--accent);
-      border-radius: 2px;
-      flex-shrink: 0;
-    }
     .collection-header h2 {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
       font-family: "Source Sans Pro", "Microsoft Yahei", sans-serif;
-      font-size: 1.25rem;
+      font-size: clamp(1.4rem, 2.4vw, 1.9rem);
       font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
       color: var(--text);
     }
+    .flags { display: inline-flex; gap: 4px; flex-shrink: 0; }
+    .flags img {
+      height: 0.62em;
+      width: auto;
+      display: block;
+      border-radius: 2px;
+      /* hairline keeps white flag edges (England, Ireland) visible */
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+    }
     .photo-count {
-      font-size: 0.75rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
       color: var(--text-muted);
-      background: var(--surface);
-      padding: 0.15rem 0.55rem;
-      border-radius: 100px;
-      border: 1px solid var(--border);
     }
 
-    /* ── Masonry grid ── */
-    .masonry {
-      columns: 4;
-      column-gap: 6px;
+    /* ── Mosaic: one grid per collection ──
+       Cells are 3:2. Small photos take one cell. The author's blocks are
+       spread through them:
+         feature  2x2 cells (still 3:2, so uncropped), alternating sides
+         pair     full width, 2 rows: two 3:2 photos side by side fit exactly
+                  (with stack: true, 2 cols x 4 rows, one above the other)
+         trio     3x2 cells: one 2x2 photo plus two 1x1 stacked beside it
+       Portraits take 1x2 cells, which is 3:4.                          */
+    .collection { --tile-gap: 6px; }
+    .mosaic-wrap { container-type: inline-size; }
+    .mosaic {
+      --cols: 4;
+      display: grid;
+      grid-template-columns: repeat(var(--cols), 1fr);
+      /* cqi = 1% of the container's width, so rows track column width */
+      grid-auto-rows: calc((100cqi - (var(--cols) - 1) * var(--tile-gap)) / var(--cols) / 1.5);
+      grid-auto-flow: dense;
+      gap: var(--tile-gap);
     }
-    @media (max-width: 1100px) { .masonry { columns: 3; } }
-    @media (max-width: 700px)  { .masonry { columns: 2; } }
-    @media (max-width: 420px)  { .masonry { columns: 1; } }
 
     .photo-card {
-      break-inside: avoid;
-      margin-bottom: 6px;
       cursor: pointer;
       position: relative;
       overflow: hidden;
       border-radius: 3px;
       background: var(--surface);
+      min-width: 0;
     }
     .photo-card img {
       width: 100%;
-      height: auto;
+      height: 100%;
+      object-fit: cover;
       display: block;
-      transition: transform 0.4s ease, brightness 0.4s ease;
+      transition: transform 0.4s ease, filter 0.4s ease;
     }
     .photo-card:hover img {
-      transform: scale(1.04);
-      filter: brightness(1.08);
+      transform: scale(1.03);
+      filter: brightness(1.06);
     }
-    .photo-card::after {
-      content: '';
+    .mosaic > .photo-card.is-portrait { grid-row: span 2; }
+
+    .unit { position: relative; margin: 0; min-width: 0; }
+    .unit-feature { grid-column: span 2; grid-row: span 2; }
+    .unit-feature.on-right { grid-column: span 2 / -1; }
+    .unit-feature .photo-card { height: 100%; }
+    .unit-feature .photo-card:hover img { transform: scale(1.015); }
+
+    .unit-pair  { grid-column: 1 / -1; grid-row: span 2; }
+    .unit-pair.is-stacked { grid-column: span 2 / -1; grid-row: span 4; }
+    .unit-pair .unit-row {
+      display: flex;
+      gap: var(--tile-gap);
+      height: 100%;
+    }
+    /* Grow each photo by its aspect ratio so the row shares one height. */
+    .unit-pair .photo-card { flex: var(--ar) 1 0; }
+    .unit-pair.is-stacked .unit-row { flex-direction: column; }
+    .unit-pair.is-stacked .photo-card { flex: 1 1 0; }
+
+    .unit-trio  { grid-column: span 3; grid-row: span 2; }
+    .unit-trio .unit-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: var(--tile-gap);
+      height: 100%;
+    }
+    .unit-trio .photo-card:first-child { grid-row: span 2; }
+
+    .unit-caption {
       position: absolute;
-      inset: 0;
-      background: rgba(255,102,0,0);
-      transition: background 0.3s;
+      left: 0; right: 0; bottom: 0;
+      padding: 2.2rem 0.9rem 0.6rem;
+      background: linear-gradient(to top, rgba(0,0,0,0.62), rgba(0,0,0,0));
+      color: #f2f2f2;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+      line-height: 1.4;
       pointer-events: none;
+      border-radius: 0 0 3px 3px;
     }
-    .photo-card:hover::after {
-      background: rgba(255,102,0,0.04);
+    .unit-feature .unit-caption { font-size: 0.9rem; padding: 3rem 1.1rem 0.8rem; }
+
+    @media (max-width: 1100px) {
+      .mosaic { --cols: 3; }
+      /* Side by side no longer fits 3 columns uncropped, so each photo of a
+         pair becomes its own 2x2 tile. The caption stays in the viewer. */
+      .unit-pair, .unit-pair .unit-row { display: contents; }
+      .unit-pair .photo-card { grid-column: span 2; grid-row: span 2; }
+      .unit-pair .unit-caption { display: none; }
+    }
+    @media (max-width: 700px) {
+      .mosaic { --cols: 2; }
+      .unit-feature.on-right { grid-column: span 2; }
+      /* Same for a trio: its lead photo goes 2x2, the others plain tiles. */
+      .unit-trio, .unit-trio .unit-row { display: contents; }
+      .unit-trio .photo-card:first-child { grid-column: span 2; }
+      .unit-trio .unit-caption { display: none; }
     }
 
-    /* ── Single-photo layout (Lunar Eclipse) ── */
-    .single-photo {
-      max-width: 640px;
-    }
-    .single-photo .photo-card { border-radius: 6px; }
-    .photo-caption {
-      margin-top: 0.6rem;
-      font-size: 0.83rem;
-      color: var(--text-muted);
+    .lb-caption {
+      position: absolute;
+      bottom: 2.6rem;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: min(640px, 86vw);
+      text-align: center;
+      color: #cfcfcf;
+      font-size: 0.86rem;
       font-style: italic;
+      line-height: 1.5;
+      pointer-events: none;
     }
+    .lb-caption:empty { display: none; }
 
     /* ── Lightbox ── */
     .lightbox {
@@ -470,9 +532,11 @@
   <span class="header-title">Photography</span>
   <div class="header-divider"></div>
   <nav class="collection-tabs">
-    <button class="tab-btn active" data-filter="all">All</button>
     {% for entry in site.data.photography.collections %}
-    <button class="tab-btn" data-filter="{{ entry[0] }}">{{ entry[1].label }}</button>
+    <button class="tab-btn" data-filter="{{ entry[0] }}">
+      {%- if entry[1].flags %}<span class="flags" aria-hidden="true">
+        {%- for code in entry[1].flags %}<img src="{{ '/assets/images/flags/' | append: code | append: '.png' | relative_url }}" alt="">{% endfor -%}
+      </span>{% endif %}{{ entry[1].label }}</button>
     {% endfor %}
   </nav>
 </header>
@@ -526,41 +590,91 @@
 })();
 </script>
 
-<!-- ── Gallery ── -->
+<!-- ── Gallery ──
+     Each collection is one mosaic. Small tiles are the photos in `grid`
+     blocks plus every photo no block places, in that order. The feature,
+     pair and trio blocks are spread evenly through those tiles. -->
 <div class="gallery-wrap">
 
   {% assign photo_data = site.data.photography %}
   {% for entry in photo_data.collections %}
     {% assign key = entry[0] %}
     {% assign col = entry[1] %}
-    {% assign base = photo_data.base_url | append: "/" | append: col.folder %}
   <section class="collection" id="{{ key }}" data-collection="{{ key }}">
-    <div class="collection-header">
-      <div class="accent-bar"></div>
-      <h2>{{ col.label }}</h2>
+    <header class="collection-header">
+      <h2>
+        {%- if col.flags %}
+        <span class="flags">
+          {%- for code in col.flags %}
+          {%- assign flag_name = site.data.flags[code] | default: code %}
+          <img src="{{ '/assets/images/flags/' | append: code | append: '.png' | relative_url }}" alt="Flag of {{ flag_name }}" title="{{ flag_name }}">
+          {%- endfor %}
+        </span>
+        {%- endif %}
+        {{ col.label }}
+      </h2>
       <span class="photo-count">{{ col.photos.size }} photo{% if col.photos.size != 1 %}s{% endif %}</span>
-    </div>
-    {% assign thumb_base = photo_data.base_url | append: "/thumbnails/" | append: col.folder %}
-    {% if col.caption %}
-    <div class="single-photo">
-      {% for photo in col.photos %}
-      {% assign thumb_name = photo | split: '.' | first | append: '.webp' %}
-      <div class="photo-card" data-collection="{{ key }}" data-src="{{ base }}/{{ photo }}">
-        <img src="{{ thumb_base }}/{{ thumb_name }}" alt="{{ col.label }}" loading="lazy">
-      </div>
+    </header>
+
+    {% assign placed = "|" %}
+    {% assign tiles = "" | split: "" %}
+    {% assign bigs = "" | split: "" %}
+    {% for block in col.blocks %}
+      {% if block.grid %}
+        {% for photo in block.grid %}
+          {% assign placed = placed | append: photo | append: "|" %}
+          {% assign tiles = tiles | push: photo %}
+        {% endfor %}
+      {% else %}
+        {% assign bigs = bigs | push: block %}
+        {% assign members = block.pair | default: block.trio | default: block.feature %}
+        {% for photo in members %}{% assign placed = placed | append: photo | append: "|" %}{% endfor %}
+      {% endif %}
+    {% endfor %}
+    {% for photo in col.photos %}
+      {% assign needle = "|" | append: photo | append: "|" %}
+      {% unless placed contains needle %}{% assign tiles = tiles | push: photo %}{% endunless %}
+    {% endfor %}
+
+    {% comment %} Big block i goes before tile floor((2i+1) * n / 2k), i.e.
+       centred in its share of the n tiles. {% endcomment %}
+    {% assign n = tiles.size %}
+    {% assign k2 = bigs.size | times: 2 %}
+    {% assign next_big = 0 %}
+    {% assign features_seen = 0 %}
+    <div class="mosaic-wrap"><div class="mosaic">
+    {% for j in (0..n) %}
+      {% for b in bigs %}
+        {% assign bi = forloop.index0 %}
+        {% if bi != next_big %}{% continue %}{% endif %}
+        {% assign pos = bi | times: 2 | plus: 1 | times: n | divided_by: k2 %}
+        {% if pos > j and j < n %}{% break %}{% endif %}
+        {% assign next_big = next_big | plus: 1 %}
+        {% if b.feature %}
+          {% assign side = features_seen | modulo: 2 %}
+          {% assign features_seen = features_seen | plus: 1 %}
+      <figure class="unit unit-feature{% if side == 1 %} on-right{% endif %}">
+        {% include photo-tile.html photo=b.feature col=col key=key big=true caption=b.caption %}
+        {% if b.caption %}<figcaption class="unit-caption">{{ b.caption }}</figcaption>{% endif %}
+      </figure>
+        {% else %}
+          {% assign row = b.pair | default: b.trio %}
+      <figure class="unit {% if b.trio %}unit-trio{% else %}unit-pair{% if b.stack %} is-stacked{% endif %}{% endif %}">
+        <div class="unit-row">
+          {% for photo in row %}
+          {% include photo-tile.html photo=photo col=col key=key big=true caption=b.caption %}
+          {% endfor %}
+        </div>
+        {% if b.caption %}<figcaption class="unit-caption">{{ b.caption }}</figcaption>{% endif %}
+      </figure>
+        {% endif %}
       {% endfor %}
-      <p class="photo-caption">{{ col.caption }}</p>
-    </div>
-    {% else %}
-    <div class="masonry">
-      {% for photo in col.photos %}
-      {% assign thumb_name = photo | split: '.' | first | append: '.webp' %}
-      <div class="photo-card" data-collection="{{ key }}" data-src="{{ base }}/{{ photo }}">
-        <img src="{{ thumb_base }}/{{ thumb_name }}" alt="{{ col.label }}" loading="lazy">
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
+      {% if j < n %}
+      {% assign tile = tiles[j] %}
+      {% include photo-tile.html photo=tile col=col key=key %}
+      {% endif %}
+    {% endfor %}
+    </div></div>
   </section>
   {% endfor %}
 
@@ -578,6 +692,7 @@
   <button class="lb-arrow lb-next" id="lb-next" aria-label="Next photo">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
   </button>
+  <div class="lb-caption" id="lb-caption"></div>
   <div class="lb-counter" id="lb-counter"></div>
 </div>
 
@@ -601,26 +716,22 @@
     entries.forEach(entry => {
       if (entry.isIntersecting) setActiveTab(entry.target.dataset.collection);
     });
-    // If scrolled back to top, activate "all"
-    if (window.scrollY < 100) setActiveTab('all');
+    // Near the top, before any section, highlight none
+    if (window.scrollY < 100) setActiveTab(null);
   }, { rootMargin: '-30% 0px -60% 0px' });
 
   sections.forEach(sec => observer.observe(sec));
 
   window.addEventListener('scroll', () => {
-    if (window.scrollY < 100) setActiveTab('all');
+    if (window.scrollY < 100) setActiveTab(null);
   }, { passive: true });
 
   tabs.forEach(btn => {
     btn.addEventListener('click', () => {
       setActiveTab(btn.dataset.filter);
       const filter = btn.dataset.filter;
-      if (filter === 'all') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        const target = document.getElementById(filter);
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      }
+      const target = document.getElementById(filter);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
@@ -628,6 +739,7 @@
   const lightbox  = document.getElementById('lightbox');
   const lbImg     = document.getElementById('lb-img');
   const lbCounter = document.getElementById('lb-counter');
+  const lbCaption = document.getElementById('lb-caption');
   let currentCollection = [];
   let currentIndex = 0;
 
@@ -649,6 +761,7 @@
     const card = currentCollection[currentIndex];
     lbImg.src = card.dataset.src;
     lbImg.alt = card.querySelector('img').alt;
+    lbCaption.textContent = card.dataset.caption || '';
     lbCounter.textContent = (currentIndex + 1) + ' / ' + currentCollection.length;
   }
 

@@ -5,7 +5,7 @@ Usage: python scripts/add_photos.py <directory> <category>
 Scans <directory> for image files, generates WebP thumbnails, updates
 _data/photography.yml, and prints the R2 upload commands.
 
-Requires: pip install Pillow
+Requires: pip install Pillow PyYAML
 
 Example:
   python scripts/add_photos.py ~/Desktop/new-shots norway
@@ -23,6 +23,7 @@ except ImportError:
     sys.exit(1)
 
 YAML_PATH = Path(__file__).parent.parent / '_data' / 'photography.yml'
+SIZES_PATH = Path(__file__).parent.parent / '_data' / 'photo_sizes.yml'
 THUMB_DIR = Path(__file__).parent.parent / '_temp'
 IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.gif', '.webp', '.JPG', '.JPEG', '.PNG', '.GIF'}
 THUMB_MAX_WIDTH = 900
@@ -50,17 +51,22 @@ def get_folder_for_category(content, category):
     return m.group(1) if m else category
 
 
+def photos_list_span(content, category):
+    """Find the category's `photos:` list: the run of `      - ` lines right
+    after it. Matching only that run keeps new photos out of `blocks:`."""
+    pattern = rf'^  {re.escape(category)}:\n(?:    .*\n)*?    photos:\n((?:      - .*\n)*)'
+    return re.search(pattern, content, re.MULTILINE)
+
+
 def get_existing_photos(content, category):
-    pattern = rf'  {re.escape(category)}:.*?photos:(.*?)(?=\n  \w|\Z)'
-    match = re.search(pattern, content, re.DOTALL)
+    match = photos_list_span(content, category)
     if not match:
         return set()
-    return set(re.findall(r'- (.+)', match.group(1)))
+    return {p.strip().strip('"') for p in re.findall(r'- (.+)', match.group(1))}
 
 
 def append_photos(content, category, new_photos):
-    pattern = rf'(  {re.escape(category)}:.*?photos:(?:.*?\n)*?)((?=\n  \w)|\Z)'
-    match = re.search(pattern, content, re.DOTALL)
+    match = photos_list_span(content, category)
     if not match:
         print(f"Error: category '{category}' not found in {YAML_PATH}")
         print("Available categories:")
@@ -69,8 +75,23 @@ def append_photos(content, category, new_photos):
                 print(f"  {m.group(1)}")
         sys.exit(1)
     insert_pos = match.end(1)
-    lines = '\n'.join(f'      - {p}' for p in new_photos)
-    return content[:insert_pos] + lines + '\n' + content[insert_pos:]
+    lines = ''.join(f'      - "{p}"\n' if ' ' in p else f'      - {p}\n' for p in new_photos)
+    return content[:insert_pos] + lines + content[insert_pos:]
+
+
+def record_sizes(folder, thumbs):
+    """Add each new thumbnail's [width, height] to _data/photo_sizes.yml."""
+    import yaml
+    sizes = yaml.safe_load(SIZES_PATH.read_text()) if SIZES_PATH.exists() else {}
+    sizes = sizes or {}
+    table = sizes.setdefault(folder, {})
+    for photo, thumb in thumbs:
+        with Image.open(thumb) as img:
+            table[photo] = list(img.size)
+    header = ''.join(l + '\n' for l in SIZES_PATH.read_text().splitlines()
+                     if l.startswith('#')) if SIZES_PATH.exists() else ''
+    SIZES_PATH.write_text(header + yaml.safe_dump(
+        sizes, sort_keys=True, width=200, default_flow_style=None))
 
 
 def make_thumbnail(src_path, dest_path):
@@ -126,7 +147,10 @@ def main():
     # Update YAML
     content = append_photos(content, category, new_photos)
     save_yaml_raw(YAML_PATH, content)
+    record_sizes(folder, [(p, thumb_folder / (Path(p).stem + '.webp')) for p in new_photos])
     print(f"\nAdded {len(new_photos)} photo(s) to '{category}' in photography.yml")
+    print("They appear in a grid at the end of the collection. Add them to")
+    print("`blocks:` to arrange them, then run: python scripts/photo_assets.py large")
 
     # Print R2 upload instructions
     r2_prefix = base_url.split('.r2.dev/', 1)[-1] if '.r2.dev/' in base_url else ''

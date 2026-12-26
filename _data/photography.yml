@@ -1,8 +1,28 @@
 base_url: "https://pub-be0fe0afc99d4fbdb8b2623ff0bab784.r2.dev/photography"
 
+# Set to true once 1800px thumbnails are uploaded to thumbnails_lg/<folder>/.
+# Until then, feature/pair/trio blocks use the 900px thumbnails.
+large_thumbs: false
+
+# Each collection lists every photo under `photos` (scripts/add_photos.py
+# appends here). The optional `blocks` list picks out the photos that
+# stand out; everything else becomes a small 3:2 tile around them.
+#   - feature: FILE              a 2x2 tile, uncropped
+#     caption: "..."             (optional, on any block)
+#   - pair: [FILE, FILE]         full width, side by side, uncropped
+#     stack: true                (optional) one above the other, on the right
+#   - trio: [FILE, FILE, FILE]   first one 2x2, the other two stacked beside it
+#   - grid: [FILE, ...]          small tiles, placed first and in this order
+# Features, pairs and trios are spread evenly through the small tiles.
+#
+# `flags` lists codes of PNGs in assets/images/flags/ (names in
+# _data/flags.yml): a country, or a US state as us-XX. Quote them: YAML
+# reads a bare `no` as false.
+
 collections:
   norway:
     label: "Norway"
+    flags: ["no"]
     folder: "norway"
     photos:
       - DSC_0071.JPG
@@ -21,9 +41,15 @@ collections:
       - IMG_2088.png
       - IMG_2095.png
       - IMG_2099.png
+    blocks:
+      - pair: [DSC_0243.JPG, DSC_0251.JPG]
+        caption: "Ulriken, Bergen"
+      - pair: [DSC_0335.JPG, DSC_0341.JPG]
+        caption: "Lofoten Islands"
 
   england:
     label: "England, Scotland & Ireland"
+    flags: ["gb-eng", "gb-sct", "ie"]
     folder: "englandETC"
     photos:
       - DSC_0043.png
@@ -42,9 +68,13 @@ collections:
       - DSC_0454.JPG
       - DSC_0474.png
       - DSC_0499.png
+    blocks:
+      - feature: DSC_0088.png
+      - feature: DSC_0197.JPG
 
   california:
     label: "California Bay Area"
+    flags: ["us-ca"]
     folder: "california"
     photos:
       - "DSC_0016 copy.JPG"
@@ -55,9 +85,15 @@ collections:
       - DSC_0270.JPG
       - DSC_0286.png
       - DSC_0300.JPG
+    blocks:
+      - feature: DSC_0111.JPG
+        caption: "Sequoia National Park"
+      - feature: DSC_0270.JPG
+        caption: "Half Dome at sunset, Yosemite"
 
   washington:
     label: "Washington State"
+    flags: ["us-wa"]
     folder: "seattle"
     photos:
       - DSC_1567.JPG
@@ -65,9 +101,15 @@ collections:
       - DSC_1758.JPG
       - DSC_1824.JPG
       - edited_rainier.jpg
+    blocks:
+      - pair: [edited_rainier.jpg, DSC_1758.JPG]
+        stack: true
+        caption: "Mt. Rainier and Mt. St. Helens, from the foothills"
+      - feature: DSC_1824.JPG
 
   belize:
     label: "Belize"
+    flags: ["bz"]
     folder: "belize"
     photos:
       - DSC_0033.JPG
@@ -76,9 +118,13 @@ collections:
       - DSC_0044.JPG
       - DSC_0057.JPG
       - DSC_0060.JPG
+    blocks:
+      - feature: DSC_0040.JPG
+        caption: "Tikal, Guatemala"
 
   big_sur:
     label: "Big Sur"
+    flags: ["us-ca"]
     folder: "big_sur"
     photos:
       - IMG_2827.png
@@ -87,9 +133,12 @@ collections:
       - IMG_2848.png
       - IMG_2852.png
       - IMG_2860.png
+    blocks:
+      - pair: [IMG_2840.png, IMG_2830.png]
 
   tahoe:
     label: "Lake Tahoe"
+    flags: ["us-ca"]
     folder: "tahoe"
     photos:
       - IMG_3429.png
@@ -100,7 +149,10 @@ collections:
 
   lunar:
     label: "Lunar Eclipse"
+    flags: ["us-md"]
     folder: "lunar"
-    caption: "Taken on Nov. 8, 2022 in Maryland"
     photos:
       - lunarEclipse.jpg
+    blocks:
+      - feature: lunarEclipse.jpg
+        caption: "Taken on Nov. 8, 2022 in Maryland"
